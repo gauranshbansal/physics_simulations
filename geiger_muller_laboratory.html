@@ -618,6 +618,27 @@
     })();
   </script>
   <!-- End Security Layer -->
+<style id="gb-labs-mobile-layout" media="(max-width: 767px), (max-width: 950px) and (max-height: 500px) and (pointer: coarse)">
+body > header.flex { display: block; width: 100%; padding: 10px; }
+body > header > div { min-width: 0; max-width: 100%; }
+body > header > div:first-child > div:first-child { flex-shrink: 0; }
+body > header h1, body > header h1 + div { flex-wrap: wrap; gap: 4px 8px; }
+body > header h1 + div > span { display: none; }
+#btn-theme-dropdown { min-height: 30px; }
+body > header > div:nth-child(2) { flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+body > header > div:nth-child(2) > div[class~="w-px"] { display: none; }
+body > header > div:nth-child(2) button { min-height: 36px; }
+#detector-status-pill { width: auto; flex: 1 1 125px; min-width: 0; }
+body > header div:has(> #tab-lab) { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); flex: 1 0 100%; order: 1; }
+body > header div:has(> #tab-lab) > button { padding-inline: 4px; line-height: 1.2; }
+body > main > section, body > main > div { min-width: 0; }
+#panel-gm-chamber > :first-child, #panel-oscilloscope > :first-child { flex-wrap: wrap; gap: 6px; }
+#panel-gm-chamber > :first-child label { line-height: 1.2; }
+#inspector-active-banner, #micro-event-banner { flex-wrap: wrap; gap: 6px; }
+#guided-card { max-width: calc(100% - 48px); max-height: 45dvh; overflow: auto; }
+#inspector-popover { width: auto; right: 8px; left: 8px; bottom: max(8px, env(safe-area-inset-bottom)); max-height: 65dvh; overflow: auto; }
+:is(#devnotes-modal, #info-modal-backdrop) .katex-display { max-width: 100%; overflow-x: auto; }
+</style>
 </head>
 <body class="min-h-screen lg:h-screen flex flex-col bg-slate-950 text-slate-100 select-none overflow-x-hidden lg:overflow-hidden" data-theme="standard">
 

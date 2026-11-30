@@ -132,6 +132,23 @@
     })();
   </script>
   <!-- End Security Layer -->
+<style id="gb-labs-mobile-layout" media="(max-width: 767px), (max-width: 950px) and (max-height: 500px) and (pointer: coarse)">
+body { touch-action: auto; }
+#canvas-container, #canvas-container canvas { touch-action: none; }
+#overlay-info { top: max(8px, env(safe-area-inset-top)); }
+#ui-panel { bottom: max(8px, env(safe-area-inset-bottom)); padding: 10px; max-height: 52dvh; overflow: auto; }
+#ui-panel > :first-child { gap: 6px; padding-bottom: 6px; margin-bottom: 6px; }
+#ui-panel > :first-child h2 { font-size: 14px; }
+#ui-panel > :first-child > div { font-size: 0; padding: 4px 6px; }
+#ui-panel > :first-child > div::after { content: 'Drag · pinch'; font-size: 11px; }
+#ui-panel > .grid { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+#ui-panel > .grid > * { grid-column: auto; }
+#ui-panel > .grid > :last-child { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.65fr); gap: 4px; }
+#ui-panel > .grid > :last-child > div { width: auto; display: grid; grid-template-columns: 1fr 1.5fr; gap: 4px; }
+#ui-panel button { min-height: 42px; padding: 4px; font-size: 11px; line-height: 1.15; }
+#ui-panel button svg { flex: 0 0 12px; }
+body:has(.home-music-floating:not([hidden])) #ui-panel { bottom: calc(54px + env(safe-area-inset-bottom)); }
+</style>
 </head>
 <body>
 

@@ -178,6 +178,25 @@
     })();
   </script>
   <!-- End Security Layer -->
+<style id="gb-labs-mobile-layout" media="(max-width: 767px), (max-width: 950px) and (max-height: 500px) and (pointer: coarse)">
+body > header.sticky { position: static; gap: 8px; padding: 10px 12px; }
+body > header nav.flex { display: grid; width: 100%; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 3px; }
+body > header nav button { margin: 0 !important; padding-inline: 3px; min-width: 0; min-height: 38px; justify-content: center; }
+body > header nav button i { display: none; }
+#tab-explore > .grid { grid-template-columns: minmax(0, 1fr); }
+#tab-explore .group:has(#phaseCanvas) { min-height: 0; }
+#tab-explore .group:has(#phaseCanvas) > :is(.left-3, .right-3) { position: static; margin: 6px 6px 0; }
+#tab-explore .group:has(#phaseCanvas) > .left-3 { gap: 4px; }
+#tab-explore .group:has(#phaseCanvas) > .left-3 button { min-height: 34px; }
+#tab-explore .group:has(#phaseCanvas) > .right-3 { justify-content: flex-end; margin-bottom: 6px; }
+#tab-explore .group:has(#phaseCanvas) > .right-3 button { min-height: 34px; }
+#phaseCanvas { height: clamp(280px, 54dvh, 420px); touch-action: none; }
+div:has(> #phaseCanvas) { flex: none; height: auto; }
+#canvas-hint { position: static; transform: none; margin: 0; border-radius: 0; padding-block: 5px; animation: none; }
+#phaseCanvas + #hoverTooltip { max-width: calc(100% - 12px); }
+#tab-explore .group:has(#phaseCanvas) > :last-child > div { flex-wrap: wrap; gap: 4px 10px; }
+#tab-explore .group:has(#phaseCanvas) > :last-child > div > * { margin-inline: 0; }
+</style>
 </head>
 <body class="bg-[#090D16] text-slate-200 font-sans antialiased min-h-screen flex flex-col selection:bg-blue-500/30 selection:text-blue-200">
 
@@ -1531,7 +1550,7 @@
     }
 
     function resizeCanvas() {
-      const rect = canvas.parentElement.getBoundingClientRect();
+      const rect = matchMedia('(max-width: 767px), (max-width: 950px) and (max-height: 500px) and (pointer: coarse)').matches ? canvas.getBoundingClientRect() : canvas.parentElement.getBoundingClientRect();
       const dpr = getDpr();
       canvas.width = Math.round(rect.width * dpr);
       canvas.height = Math.round(rect.height * dpr);

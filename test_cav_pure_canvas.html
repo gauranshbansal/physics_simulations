@@ -2,11 +2,16 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Test Pure Canvas Cavitation Engine</title>
 <style>
   body { margin:0; background:#030508; color:#fff; font-family:sans-serif; overflow:hidden; }
   canvas { position:fixed; inset:0; width:100%; height:100%; }
   .info { position:fixed; top:20px; left:20px; color:#64748b; font-family:monospace; font-size:12px; pointer-events:none; }
+</style>
+<style id="gb-labs-mobile-layout" media="(max-width: 767px), (max-width: 950px) and (max-height: 500px) and (pointer: coarse)">
+.info { top: max(12px, env(safe-area-inset-top)); left: 12px; right: 12px; font-size: 11px; }
+canvas { touch-action: none; }
 </style>
 </head>
 <body>

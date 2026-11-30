@@ -121,6 +121,17 @@
     })();
   </script>
   <!-- End Security Layer -->
+<style id="gb-labs-mobile-layout" media="(max-width: 767px), (max-width: 950px) and (max-height: 500px) and (pointer: coarse)">
+body.flex { width: 100%; height: auto; flex-direction: column; overflow-y: auto; }
+body > div:has(#history-container) { display: contents; }
+body > div:has(#history-container) > div:has(> #tab-content-config) { order: 1; flex: none; overflow: visible; }
+body > div:has(#history-container) :is(#tab-content-config, #tab-content-steps, #tab-content-guide) { position: static; overflow: visible; min-width: 0; }
+body > div:has(> #sim-canvas) { order: -1; flex: none; height: clamp(260px, 48dvh, 380px); min-height: 0; width: auto; margin-inline: 8px; }
+body > div:has(> #sim-canvas) > :nth-child(2) { top: 6px; right: 6px; padding: 5px; font-size: 10px; }
+body > div:has(> #sim-canvas) > :last-child { bottom: 6px; right: 6px; left: 6px; }
+#status-overlay { width: fit-content; max-width: 100%; margin-left: auto; overflow: hidden; }
+input, select { max-width: 100%; }
+</style>
 </head>
 <body class="min-h-screen md:h-screen w-screen flex flex-col md:flex-row overflow-y-auto md:overflow-hidden">
 
