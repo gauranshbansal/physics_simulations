@@ -197,7 +197,6 @@
 .home-music-track::after {
   inset: 1px;
   background-color: #151827;
-  background-image: repeating-linear-gradient(118deg, #ffffff09 0 1px, transparent 1px 4px);
 }
 .home-music-track:hover::after { background-color: #202438; }
 .home-music-track[aria-pressed="true"],
