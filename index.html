@@ -207,6 +207,7 @@
     })();
   </script>
   <!-- End Security Layer -->
+  <link rel="stylesheet" href="./home-music.css">
 </head>
 <body class="bg-brand-black text-white font-sans antialiased">
   
@@ -711,6 +712,16 @@
       </div>
 
       <div class="flex items-center gap-3">
+        <div id="home-music" class="home-music" data-playing="false">
+          <button type="button" class="home-music-trigger" aria-label="Homepage music"
+            aria-expanded="false" aria-controls="home-music-panel">
+            <span class="home-music-disc" aria-hidden="true"></span>
+          </button>
+          <section id="home-music-panel" class="home-music-panel" aria-label="Homepage music" inert>
+            <div class="home-music-moods" role="group" aria-label="Choose a mood"></div>
+            <p class="home-music-status" role="status"></p>
+          </section>
+        </div>
         <div class="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-full tag-pill">
           <span class="relative flex h-2 w-2">
             <span class="absolute inline-flex h-full w-full rounded-full bg-indigo-400 opacity-75" style="animation: ping 1s cubic-bezier(0, 0, 0.2, 1) infinite;"></span>
@@ -1257,5 +1268,6 @@
   </script>
 
   <!-- Deep Space Fluidity & Interactive Ripples Engine -->
+  <script src="./home-music.js"></script>
 </body>
 </html>
