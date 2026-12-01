@@ -239,195 +239,318 @@
     return { tracks, renderTrack, sampleRate };
   }
 
-  const player = document.querySelector("#home-music");
-  if (!player) return;
-  const trigger = player.querySelector(".home-music-trigger");
-  const panel = player.querySelector(".home-music-panel");
-  const moods = player.querySelector(".home-music-moods");
-  const status = player.querySelector(".home-music-status");
-  const { tracks, renderTrack, sampleRate } = createScore();
-
-  let pinned = false;
-  let closeTimer;
-  let selected = tracks[0];
-  let audio, volume, playing, cached;
-  let offset = 0;
-  let revision = 0;
-  let loading = false;
-  let openMood;
-  const buttons = [];
-
-  function menu(open) {
-    clearTimeout(closeTimer);
-    trigger.setAttribute("aria-expanded", String(open));
-    panel.inert = !open;
-    if (!open) pinned = false;
-  }
-
-  trigger.addEventListener("click", () => {
-    if (matchMedia("(hover: hover) and (pointer: fine)").matches) {
-      pinned = !pinned;
-      menu(pinned);
-    } else {
-      menu(panel.inert);
-    }
-  });
-
-  player.addEventListener("pointerenter", event => {
-    if (event.pointerType === "mouse") menu(true);
-  });
-  player.addEventListener("pointerleave", event => {
-    if (event.pointerType !== "mouse" || pinned || panel.contains(document.activeElement)) return;
-    closeTimer = setTimeout(() => menu(false), 160);
-  });
-  player.addEventListener("focusout", event => {
-    if (!player.contains(event.relatedTarget)) menu(false);
-  });
-  document.addEventListener("pointerdown", event => {
-    if (!player.contains(event.target)) menu(false);
-  });
-  player.addEventListener("keydown", event => {
-    if (event.key !== "Escape" || panel.inert) return;
-    event.preventDefault();
-    trigger.focus();
-    menu(false);
-  });
-  document.querySelector("#mobile-menu-btn")?.addEventListener("click", () => menu(false));
-  trigger.addEventListener("click", () => {
-    if (!panel.inert) document.querySelector("#mobile-menu")?.classList.add("hidden");
-  });
-
-  for (const mood of new Set(tracks.map(track => track.group))) {
-    const moodButton = document.createElement("button");
-    moodButton.type = "button";
-    moodButton.textContent = mood;
-    moodButton.setAttribute("aria-expanded", "false");
-
-    const list = document.createElement("ul");
-    list.id = `home-music-${mood.toLowerCase()}`;
-    list.className = "home-music-tracks";
-    list.setAttribute("aria-label", `${mood} tracks`);
-    list.hidden = true;
-    moodButton.setAttribute("aria-controls", list.id);
-    moods.append(moodButton);
-    panel.append(list);
-    moodButton.addEventListener("click", () => {
-      const wasOpen = openMood?.list === list;
-      if (openMood) {
-        openMood.list.hidden = true;
-        openMood.button.setAttribute("aria-expanded", "false");
-        openMood = undefined;
-      }
-      if (!wasOpen) {
-        list.hidden = false;
-        list.scrollTop = 0;
-        moodButton.setAttribute("aria-expanded", "true");
-        openMood = { list, button: moodButton };
-      }
-    });
-
-    tracks.filter(track => track.group === mood).forEach((track, i) => {
-      const link = document.createElement("li");
-      link.className = "home-music-link";
-      link.style.setProperty("--drop-index", i);
-
-      const button = document.createElement("button");
-      button.type = "button";
-      button.className = "home-music-track";
-      const name = document.createElement("span");
-      name.textContent = track.name;
-      const duration = document.createElement("small");
-      duration.textContent = `${Math.round(1920 / track.bpm)} s`;
-      button.append(name, duration);
-      button.addEventListener("click", () => toggle(track));
-      link.append(button);
-      list.append(link);
-      buttons[track.id] = button;
-    });
-  }
-
-  function update(message) {
-    const audible = Boolean(playing) && audio.state === "running";
-    player.dataset.playing = String(audible);
-    status.textContent = message || (audible ? `Playing ${selected.name}` : `${selected.name} paused`);
-    status.classList.toggle("home-music-error", Boolean(message) && !loading);
-    buttons.forEach((button, i) => {
-      const isSelected = i === selected.id;
-      button.setAttribute("aria-pressed", String(isSelected && audible));
-      button.dataset.loading = String(isSelected && loading);
-      const action = isSelected && loading ? "Cancel" : isSelected && playing ? "Pause" : "Play";
-      button.setAttribute("aria-label", `${action} ${tracks[i].name}`);
-    });
-  }
-
-  function halt() {
-    if (!playing) return;
-    const { source, envelope, started } = playing;
-    const now = audio.currentTime;
-    offset = (offset + Math.max(0, now - started)) % source.buffer.duration;
-    envelope.gain.cancelScheduledValues(now);
-    envelope.gain.setValueAtTime(Math.max(0, Math.min(1, (now - started) / .015)), now);
-    envelope.gain.linearRampToValueAtTime(0, now + .015);
-    source.stop(now + .017);
-    playing = null;
-  }
-
-  async function toggle(track) {
-    const token = ++revision;
-    const shouldPause = track === selected && (playing || loading);
-    halt();
-    loading = false;
-    if (shouldPause) {
-      update();
-      return;
-    }
-    if (track !== selected) offset = 0;
-    selected = track;
-    loading = true;
-    update(`Loading ${track.name}…`);
+  const script = document.currentScript;
+  const floating = script.hasAttribute("data-sim-music");
+  const directory = new URL(".", script.src);
+  const storageKey = `gblabs:music:${directory.href}`;
+  function readSession() {
     try {
-      if (!audio) {
-        const AudioEngine = window.AudioContext || window.webkitAudioContext;
-        audio = new AudioEngine();
-        volume = audio.createGain();
-        volume.gain.value = .42;
-        volume.connect(audio.destination);
-        audio.addEventListener("statechange", () => {
-          if (!loading) update();
-        });
-      }
-      await audio.resume();
-      if (token !== revision) return;
-      if (cached?.track !== track) {
-        await new Promise(resolve => setTimeout(resolve, 30));
-        if (token !== revision) return;
-        const sample = renderTrack(track);
-        const buffer = audio.createBuffer(2, sample.frames, sampleRate);
-        buffer.copyToChannel(sample.left, 0);
-        buffer.copyToChannel(sample.right, 1);
-        cached = { track, buffer };
-      }
-      const source = audio.createBufferSource();
-      const envelope = audio.createGain();
-      source.buffer = cached.buffer;
-      source.loop = true;
-      source.connect(envelope);
-      envelope.connect(volume);
-      source.onended = () => { source.disconnect(); envelope.disconnect(); };
-      const started = audio.currentTime + .02;
-      envelope.gain.setValueAtTime(0, started);
-      envelope.gain.linearRampToValueAtTime(1, started + .015);
-      source.start(started, offset);
-      playing = { source, envelope, started };
-      loading = false;
-      update();
-    } catch (error) {
-      if (token !== revision) return;
-      console.error("Homepage music:", error);
-      loading = false;
-      update("Couldn’t play. Try again.");
+      const state = JSON.parse(sessionStorage.getItem(storageKey));
+      return Number.isInteger(state?.track) && state.track >= 0 ? state : null;
+    } catch {
+      return null;
     }
   }
 
-  update();
+  function mount(saved) {
+    let player = document.querySelector("#home-music");
+    if (floating) {
+      const template = document.createElement("template");
+      template.innerHTML = "<div id=\"home-music\" class=\"home-music\" data-playing=\"false\">\r\n          <button type=\"button\" class=\"home-music-trigger\" aria-label=\"Homepage music\"\r\n            aria-expanded=\"false\" aria-controls=\"home-music-panel\">\r\n            <span class=\"home-music-disc\" aria-hidden=\"true\"></span>\r\n          </button>\r\n          <section id=\"home-music-panel\" class=\"home-music-panel\" aria-label=\"Homepage music\" inert>\r\n            <div class=\"home-music-moods\" role=\"group\" aria-label=\"Choose a mood\"></div>\r\n            <p class=\"home-music-status\" role=\"status\"></p>\r\n          </section>\r\n        </div>";
+      player = template.content.firstElementChild;
+      player.classList.add("home-music-floating");
+      player.hidden = true;
+      const stylesheet = document.createElement("link");
+      stylesheet.rel = "stylesheet";
+      stylesheet.href = new URL("home-music.css", directory);
+      stylesheet.onload = () => { player.hidden = false; };
+      document.head.append(stylesheet);
+      document.body.append(player);
+    }
+    if (!player) return;
+    const trigger = player.querySelector(".home-music-trigger");
+    const panel = player.querySelector(".home-music-panel");
+    const moods = player.querySelector(".home-music-moods");
+    const status = player.querySelector(".home-music-status");
+    const { tracks, renderTrack, sampleRate } = createScore();
+
+    let pinned = false;
+    let closeTimer;
+    let selected = tracks[saved?.track] ?? tracks[0];
+    let audio, volume, playing, cached;
+    let offset = Math.max(0, Number(saved?.offset) || 0) % (1920 / selected.bpm);
+    let activated = Boolean(saved);
+    let wantsPlayback = saved?.playing === true;
+    let collapsed = saved?.collapsed === true;
+    let revision = 0;
+    let loading = false;
+    let openMood;
+    const buttons = [];
+
+    function saveSession() {
+      if (!activated) return;
+      const position = playing ? (offset + Math.max(0, audio.currentTime - playing.started)) % playing.source.buffer.duration : offset;
+      try {
+        sessionStorage.setItem(storageKey, JSON.stringify({
+          track: selected.id, offset: position, playing: wantsPlayback, collapsed
+        }));
+      } catch {
+        // Playback still works when the browser blocks session storage.
+      }
+    }
+
+    let transport;
+    if (floating) {
+      function control(className, label, action) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = className;
+        button.textContent = label;
+        button.addEventListener("click", action);
+        player.append(button);
+        return button;
+      }
+      transport = control("home-music-transport", "Resume", () => toggle(selected));
+      const hide = control("home-music-hide", "Hide", () => {
+        collapsed = true;
+        player.dataset.collapsed = "true";
+        menu(false);
+        saveSession();
+        retrieve.focus();
+      });
+      hide.setAttribute("aria-label", "Hide music widget");
+      const retrieve = control("home-music-retrieve", "♫", () => {
+        collapsed = false;
+        player.dataset.collapsed = "false";
+        saveSession();
+        trigger.focus();
+      });
+      retrieve.setAttribute("aria-label", "Show music widget");
+      player.dataset.collapsed = String(collapsed);
+    }
+
+    function menu(open) {
+      clearTimeout(closeTimer);
+      trigger.setAttribute("aria-expanded", String(open));
+      panel.inert = !open;
+      if (!open) pinned = false;
+    }
+
+    trigger.addEventListener("click", () => {
+      if (matchMedia("(hover: hover) and (pointer: fine)").matches) {
+        pinned = !pinned;
+        menu(pinned);
+      } else {
+        menu(panel.inert);
+      }
+    });
+
+    player.addEventListener("pointerenter", event => {
+      if (event.pointerType === "mouse" && (!floating || !collapsed)) menu(true);
+    });
+    player.addEventListener("pointerleave", event => {
+      if (event.pointerType !== "mouse" || pinned || panel.contains(document.activeElement)) return;
+      closeTimer = setTimeout(() => menu(false), 160);
+    });
+    player.addEventListener("focusout", event => {
+      if (!player.contains(event.relatedTarget)) menu(false);
+    });
+    document.addEventListener("pointerdown", event => {
+      if (!player.contains(event.target)) menu(false);
+    });
+    player.addEventListener("keydown", event => {
+      if (event.key !== "Escape" || panel.inert) return;
+      event.preventDefault();
+      trigger.focus();
+      menu(false);
+    });
+    document.querySelector("#mobile-menu-btn")?.addEventListener("click", () => menu(false));
+    trigger.addEventListener("click", () => {
+      if (!panel.inert) document.querySelector("#mobile-menu")?.classList.add("hidden");
+    });
+
+    for (const mood of new Set(tracks.map(track => track.group))) {
+      const moodButton = document.createElement("button");
+      moodButton.type = "button";
+      moodButton.textContent = mood;
+      moodButton.setAttribute("aria-expanded", "false");
+
+      const list = document.createElement("ul");
+      list.id = `home-music-${mood.toLowerCase()}`;
+      list.className = "home-music-tracks";
+      list.setAttribute("aria-label", `${mood} tracks`);
+      list.hidden = true;
+      moodButton.setAttribute("aria-controls", list.id);
+      moods.append(moodButton);
+      panel.append(list);
+      moodButton.addEventListener("click", () => {
+        const wasOpen = openMood?.list === list;
+        if (openMood) {
+          openMood.list.hidden = true;
+          openMood.button.setAttribute("aria-expanded", "false");
+          openMood = undefined;
+        }
+        if (!wasOpen) {
+          list.hidden = false;
+          list.scrollTop = 0;
+          moodButton.setAttribute("aria-expanded", "true");
+          openMood = { list, button: moodButton };
+        }
+      });
+
+      tracks.filter(track => track.group === mood).forEach((track, i) => {
+        const link = document.createElement("li");
+        link.className = "home-music-link";
+        link.style.setProperty("--drop-index", i);
+
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "home-music-track";
+        const name = document.createElement("span");
+        name.textContent = track.name;
+        const duration = document.createElement("small");
+        duration.textContent = `${Math.round(1920 / track.bpm)} s`;
+        button.append(name, duration);
+        button.addEventListener("click", () => toggle(track));
+        link.append(button);
+        list.append(link);
+        buttons[track.id] = button;
+      });
+    }
+
+    function update(message) {
+      const audible = Boolean(playing) && audio.state === "running";
+      player.dataset.playing = String(audible);
+      status.textContent = message || (audible ? `Playing ${selected.name}` : `${selected.name} paused`);
+      status.classList.toggle("home-music-error", Boolean(message) && !loading);
+      if (transport) {
+        transport.textContent = loading ? "Cancel" : playing ? "Pause" : "Resume";
+        transport.setAttribute("aria-label", `${transport.textContent} ${selected.name}`);
+      }
+      buttons.forEach((button, i) => {
+        const isSelected = i === selected.id;
+        button.setAttribute("aria-pressed", String(isSelected && audible));
+        button.dataset.loading = String(isSelected && loading);
+        const action = isSelected && loading ? "Cancel" : isSelected && playing ? "Pause" : "Play";
+        button.setAttribute("aria-label", `${action} ${tracks[i].name}`);
+      });
+    }
+
+    function halt() {
+      if (!playing) return;
+      const { source, envelope, started } = playing;
+      const now = audio.currentTime;
+      offset = (offset + Math.max(0, now - started)) % source.buffer.duration;
+      envelope.gain.cancelScheduledValues(now);
+      envelope.gain.setValueAtTime(Math.max(0, Math.min(1, (now - started) / .015)), now);
+      envelope.gain.linearRampToValueAtTime(0, now + .015);
+      source.stop(now + .017);
+      playing = null;
+    }
+
+    async function toggle(track, restoring = false) {
+      const token = ++revision;
+      const shouldPause = !restoring && track === selected && (playing || loading);
+      halt();
+      loading = false;
+      activated = true;
+      wantsPlayback = !shouldPause;
+      if (shouldPause) {
+        update();
+        saveSession();
+        return;
+      }
+      if (track !== selected) offset = 0;
+      selected = track;
+      loading = true;
+      saveSession();
+      update(`Loading ${track.name}…`);
+      try {
+        if (!audio) {
+          const AudioEngine = window.AudioContext || window.webkitAudioContext;
+          audio = new AudioEngine();
+          volume = audio.createGain();
+          volume.gain.value = .42;
+          volume.connect(audio.destination);
+          audio.addEventListener("statechange", () => {
+            if (!loading) update();
+          });
+        }
+        const resumed = audio.resume();
+        if (restoring && audio.state !== "running") {
+          await Promise.race([resumed, new Promise(resolve => setTimeout(resolve, 250))]);
+          if (token !== revision) return;
+          if (audio.state !== "running") {
+            loading = false;
+            update();
+            return;
+          }
+        } else {
+          await resumed;
+        }
+        if (token !== revision) return;
+        if (cached?.track !== track) {
+          await new Promise(resolve => setTimeout(resolve, 30));
+          if (token !== revision) return;
+          const sample = renderTrack(track);
+          const buffer = audio.createBuffer(2, sample.frames, sampleRate);
+          buffer.copyToChannel(sample.left, 0);
+          buffer.copyToChannel(sample.right, 1);
+          cached = { track, buffer };
+        }
+        const source = audio.createBufferSource();
+        const envelope = audio.createGain();
+        source.buffer = cached.buffer;
+        source.loop = true;
+        source.connect(envelope);
+        envelope.connect(volume);
+        source.onended = () => { source.disconnect(); envelope.disconnect(); };
+        const started = audio.currentTime + .02;
+        envelope.gain.setValueAtTime(0, started);
+        envelope.gain.linearRampToValueAtTime(1, started + .015);
+        source.start(started, offset);
+        playing = { source, envelope, started };
+        loading = false;
+        update();
+      } catch (error) {
+        if (token !== revision) return;
+        console.error("Homepage music:", error);
+        loading = false;
+        update(restoring ? undefined : "Couldn’t play. Try again.");
+      }
+    }
+
+    window.addEventListener("pagehide", () => {
+      saveSession();
+      ++revision;
+      halt();
+      loading = false;
+    });
+    window.addEventListener("pageshow", event => {
+      if (!event.persisted) return;
+      const latest = readSession();
+      if (!latest) return;
+      activated = true;
+      selected = tracks[latest.track] ?? tracks[0];
+      offset = Math.max(0, Number(latest.offset) || 0) % (1920 / selected.bpm);
+      collapsed = latest.collapsed === true;
+      wantsPlayback = latest.playing === true;
+      if (floating) player.dataset.collapsed = String(collapsed);
+      if (wantsPlayback) toggle(selected, true);
+      else update();
+    });
+
+    update();
+    if (wantsPlayback) toggle(selected, true);
+  }
+
+  const saved = readSession();
+  if (!floating || saved) mount(saved);
+  else window.addEventListener("pageshow", function activateOnReturn(event) {
+    if (!event.persisted) return;
+    const latest = readSession();
+    if (!latest) return;
+    window.removeEventListener("pageshow", activateOnReturn);
+    mount(latest);
+  });
 })();

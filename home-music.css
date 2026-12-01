@@ -228,6 +228,55 @@
 }
 .home-music-error { margin: 6px 0; color: #ffc4cb; font-size: 11px; text-shadow: 0 1px 4px #000; }
 
+.home-music-floating {
+  position: fixed;
+  z-index: 32000;
+  right: max(12px, env(safe-area-inset-right));
+  bottom: max(12px, env(safe-area-inset-bottom));
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 6px 3px 3px;
+  border: 1px solid #343b58;
+  border-radius: 28px;
+  background: #0e1122f7;
+  color: #e4e8fc;
+  font: 13px/1.35 system-ui, sans-serif;
+  box-shadow: 0 5px 18px #0006;
+}
+.home-music-floating[hidden] { display: none; }
+.home-music-floating .home-music-panel {
+  top: auto;
+  right: 0;
+  bottom: 100%;
+  padding: 0 0 12px;
+  transform: translateY(8px) scale(.98);
+  transform-origin: bottom right;
+}
+.home-music-floating .home-music-tracks { max-height: max(72px, min(390px, calc(100dvh - 130px))); }
+.home-music-floating .home-music-trigger[aria-expanded="true"] + .home-music-panel { transform: none; }
+.home-music-floating :is(.home-music-transport, .home-music-hide, .home-music-retrieve) {
+  min-height: 36px;
+  padding: 3px 9px;
+  border: 0;
+  border-radius: 18px;
+  background: transparent;
+  color: #e4e8fc;
+  font-size: 12px;
+}
+.home-music-floating :is(.home-music-transport, .home-music-hide, .home-music-retrieve):hover {
+  background: #292b4b;
+}
+.home-music-floating .home-music-hide { color: #afb9d9; }
+.home-music-floating .home-music-retrieve { display: none; }
+.home-music-floating[data-collapsed="true"] { padding: 0; }
+.home-music-floating[data-collapsed="true"] > :not(.home-music-retrieve) { display: none; }
+.home-music-floating[data-collapsed="true"] .home-music-retrieve {
+  display: block;
+  min-width: 38px;
+  font-size: 17px;
+}
+
 @media (max-width: 767px) {
   #nav .home-music-panel {
     position: fixed;
