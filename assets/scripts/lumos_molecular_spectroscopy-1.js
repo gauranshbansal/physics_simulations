@@ -1,0 +1,1 @@
+setTimeout(function () { document.documentElement.classList.add('ready'); }, 3000);
