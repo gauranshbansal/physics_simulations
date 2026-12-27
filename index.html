@@ -125,10 +125,10 @@
   <script src="./assets/scripts/index-1.js"></script>
   <!-- End Security Layer -->
   <link rel="stylesheet" href="./home-music.css">
-  <link rel="stylesheet" href="./collection.css">
+  <link rel="stylesheet" href="./collection.css?v=rotation1">
 </head>
 <body class="bg-brand-black text-white font-sans antialiased">
-  
+
           <!-- Fullscreen Welcome Gate: Gauransh Bansal Labs (Pure sech2 Soliton Field) -->
   <style>
     #welcomeScreen {
@@ -212,9 +212,10 @@
         <span class="font-medium text-sm tracking-tight hidden md:block">Gauransh Bansal</span>
       </a>
 
-      <div class="hidden md:flex items-center gap-8">
+      <div class="nav-links flex items-center gap-8">
         <a href="#featured" class="text-sm font-medium tracking-wide text-neutral-400 hover:text-white transition-colors duration-300">Featured</a>
         <a href="#library" class="text-sm font-medium tracking-wide text-neutral-400 hover:text-white transition-colors duration-300">Library</a>
+        <button id="threads" aria-haspopup="dialog">Follow a thread</button>
         <a href="./about.html" class="text-sm font-medium tracking-wide text-neutral-400 hover:text-white transition-colors duration-300">About</a>
         <a href="https://academicportfolio.pages.dev" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-400/30 hover:border-cyan-400/60 text-xs font-medium text-cyan-300 hover:text-white transition-all">
           <iconify-icon icon="lucide:graduation-cap" width="13"></iconify-icon>
@@ -223,7 +224,7 @@
         </a>
       </div>
 
-      <button id="threads" aria-haspopup="dialog">Follow a thread</button>
+
       <div class="flex items-center gap-3">
         <div id="home-music" class="home-music" data-playing="false">
           <button type="button" class="home-music-trigger" aria-label="Homepage music"
@@ -295,7 +296,7 @@
         </p>
         <h2 class="font-serif text-3xl md:text-4xl font-medium tracking-tight opacity-0 animate-fade-in-up delay-300">All Simulations</h2>
       </div>
-      
+
       <!-- Search Input and Controls -->
       <div class="flex flex-col sm:flex-row gap-4 w-full md:w-auto items-stretch sm:items-center opacity-0 animate-fade-in-up delay-400">
         <div class="relative flex-grow sm:w-64">
@@ -307,7 +308,7 @@
           <button id="view-toggle-btn" data-gbl-action-click="0" class="w-9 h-9 rounded-full border border-white/10 flex items-center justify-center hover:border-neutral-600 transition-colors duration-300 shadow-glass-edge-subtle" title="Toggle Grid/Row View">
             <iconify-icon id="view-toggle-icon" icon="lucide:grid" width="15" class="text-neutral-400"></iconify-icon>
           </button>
-          
+
           <button id="orbit-toggle" class="w-9 h-9 rounded-full border border-white/10 flex items-center justify-center" title="Orbital view" aria-label="Orbital view" aria-pressed="false">
             <iconify-icon icon="lucide:orbit" width="17"></iconify-icon>
           </button>
@@ -340,16 +341,6 @@
   </section>
 
 
-  <!-- ===================== STATS BAR ===================== -->
-  <section class="relative z-10 px-6 py-12 border-t border-white/5 bg-brand-black/40 backdrop-blur-md">
-    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-center gap-x-8 gap-y-4">
-      <p class="text-[11px] font-semibold tracking-[0.2em] uppercase text-neutral-500"><span id="statSims" class="font-serif text-lg font-medium text-white italic normal-case mr-1.5">0</span> Simulations</p>
-      <p class="text-[11px] font-semibold tracking-[0.2em] uppercase text-neutral-500"><span id="statTopics" class="font-serif text-lg font-medium text-white italic normal-case mr-1.5">0</span> Topics Covered</p>
-      <p class="text-[11px] font-semibold tracking-[0.2em] uppercase text-neutral-500"><span id="statTech" class="font-serif text-lg font-medium text-white italic normal-case mr-1.5">0</span> Technologies</p>
-    </div>
-  </section>
-
-
   <!-- ===================== FOOTER ===================== -->
   <footer class="px-6 py-12 border-t border-white/5 relative z-10 bg-brand-black/60 backdrop-blur-lg">
     <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6">
@@ -374,8 +365,8 @@
     <div id="thread-tags"></div>
     <div id="thread-results"></div>
   </dialog>
-  <script src="./collection.js"></script>
-  <script src="./assets/scripts/index-3.js"></script>
+  <script src="./collection.js?v=rotation1"></script>
+  <script src="./assets/scripts/index-3.js?v=rotation1"></script>
 
   <!-- Deep Space Fluidity & Interactive Ripples Engine -->
   <script src="./home-music.js"></script>

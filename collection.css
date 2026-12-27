@@ -21,11 +21,27 @@
   }
   #filter-tabs button {flex:none; white-space:nowrap}
 }
-#threads,.thread {
+#hero-content {display:grid; grid-template-columns:minmax(0,1fr)}
+.hero-slide {
+  grid-area:1/1; align-self:end; opacity:0; visibility:hidden;
+  transition:opacity .4s,visibility 0s .4s;
+}
+.hero-slide.current {opacity:1; visibility:visible; transition-delay:0s}
+.hero-slide h1 {overflow-wrap:anywhere}
+#threads {
+  color:#a3a3a3; font-size:14px; font-weight:500; letter-spacing:.025em;
+  white-space:nowrap; transition:color .2s; background:transparent;
+}
+#threads:hover,#threads:focus-visible {color:white}
+@media(max-width:767px){
+  .nav-links a {display:none}
+  #threads {font-size:13px; padding:10px 0}
+}
+.thread {
   font:500 12px/1.4 Inter,system-ui; color:#bde4df; border:1px solid #99e6df40;
   background:#112124ab; padding:8px 14px; border-radius:24px; white-space:nowrap;
 }
-#threads:hover,.thread:hover,
+.thread:hover,
 :is(.thread,#view-toggle-btn,#orbit-toggle)[aria-pressed=true] {
   color:#cbffef; background:#204444; border-color:#8febcd99;
 }
@@ -110,7 +126,18 @@
   border-radius:50%; overflow:hidden; background:#090d14; border:1px solid #95cfc577;
   transition:scale .22s,border-color .22s;
 }
-.planet img {object-fit:cover; width:100%; height:100%; position:absolute; inset:0}
+.orbit-dial {
+  position:absolute; inset:0; border-radius:50%; touch-action:none;
+  cursor:grab; user-select:none; rotate:var(--turn,0deg);
+}
+.planet {cursor:inherit}
+.planet img {
+  object-fit:cover; width:100%; height:100%; position:absolute; inset:0;
+  pointer-events:none; rotate:calc(-1 * var(--turn,0deg));
+}
+.orbit-dial,.planet img {transition:rotate .3s ease-out}
+.orbit-dial.dragging,.orbit-dial.dragging img {transition:none; cursor:grabbing}
+.orbit-centre {border-radius:50%}
 .planet:is(:hover,[aria-pressed=true],:focus-visible) {scale:1.12; border-color:#b6ffea; box-shadow:0 0 16px #65debf55}
 .orbit-centre {position:absolute; inset:16%; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; gap:10px}
 .orbit-centre strong {font-size:clamp(13px,min(3.7vw,2.8vh),23px); font-weight:400; line-height:1.2; overflow-wrap:anywhere; max-width:100%}
@@ -120,5 +147,5 @@
 @media(max-height:520px){.orbit-ring {width:min(72vw,320px)}}
 @media(prefers-reduced-motion:reduce){
   .sample .sim-card,[data-layout=grid] .sim-card {animation:none; opacity:1}
-  .sample img,.planet {transition:none}
+  .sample img,.planet,.orbit-dial,.planet img,.hero-slide {transition:none}
 }
