@@ -4,6 +4,23 @@
   mask-image:linear-gradient(to right,#0006,#000 62%);
 }
 #aurora.lit {opacity:.52}
+@media(max-width:767px) {
+  #hero-image {
+    height:64%; opacity:.65; object-position:50% 65%;
+    mask-image:linear-gradient(to bottom,#000 28%,transparent 100%);
+  }
+  #featured .hero-gradient {opacity:.65}
+  #featured .hero-side-gradient {opacity:.42}
+  #aurora.lit {opacity:.44}
+  #library {padding-top:3rem}
+  #library>div:first-child {gap:16px; margin-bottom:14px}
+  #library #filter-tabs {
+    flex-wrap:nowrap; overflow-x:auto; padding-block:4px; margin-bottom:6px;
+    scrollbar-width:thin; scrollbar-color:#77829355 transparent;
+    scroll-padding-inline:24px;
+  }
+  #filter-tabs button {flex:none; white-space:nowrap}
+}
 #threads,.thread {
   font:500 12px/1.4 Inter,system-ui; color:#bde4df; border:1px solid #99e6df40;
   background:#112124ab; padding:8px 14px; border-radius:24px; white-space:nowrap;

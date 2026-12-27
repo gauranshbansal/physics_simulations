@@ -260,6 +260,11 @@
     window.setCategory = function(category) {
       activeCategory = category;
       renderFilterTabs();
+      const tabs = document.getElementById('filter-tabs');
+      if (tabs.scrollWidth > tabs.clientWidth) {
+        const selected = tabs.children[['all', ...uniqueCategories].indexOf(category)];
+        selected?.scrollIntoView({block:'nearest', inline:'center'});
+      }
       renderSimulations();
     };
 
