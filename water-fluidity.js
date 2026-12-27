@@ -44,7 +44,7 @@
   };
 
   function initGrid() {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const dpr = Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 2);
     width = window.innerWidth;
     height = window.innerHeight;
     canvas.width = width * dpr;
@@ -104,21 +104,25 @@
   }
 
   window.addEventListener('mousemove', (e) => {
+    wake();
     handlePointerMove(e.clientX, e.clientY);
   }, { passive: true });
 
   window.addEventListener('touchmove', (e) => {
+    wake();
     if (e.touches && e.touches[0]) {
       handlePointerMove(e.touches[0].clientX, e.touches[0].clientY);
     }
   }, { passive: true });
 
   window.addEventListener('mouseleave', () => {
+    wake();
     mouse.x = -9999;
     mouse.y = -9999;
   });
 
   window.addEventListener('touchend', () => {
+    wake();
     mouse.x = -9999;
     mouse.y = -9999;
   });
@@ -126,6 +130,7 @@
   window.addEventListener('resize', () => {
     isMobile = checkIsMobile();
     initGrid();
+    wake();
   });
 
   function updatePhysics(timeNow) {
@@ -300,12 +305,26 @@
     }
   }
 
-  function animate(timeNow) {
-    updatePhysics(timeNow || performance.now());
-    render();
-    requestAnimationFrame(animate);
+  // Let the desktop mesh settle between interactions. Mobile has a continuous breeze.
+  let frame = 0;
+  let remaining = 0;
+  let lastPaint = 0;
+  function wake() {
+    remaining = 240;
+    if (!frame && !document.hidden) frame = requestAnimationFrame(animate);
   }
-
+  function animate(timeNow) {
+    frame = 0;
+    if (document.hidden) return;
+    if (timeNow - lastPaint >= 15) {
+      lastPaint = timeNow;
+      updatePhysics(timeNow);
+      render();
+      remaining--;
+    }
+    if (isMobile || remaining > 0) frame = requestAnimationFrame(animate);
+  }
+  document.addEventListener('visibilitychange', wake);
   initGrid();
-  animate(performance.now());
+  wake();
 })();

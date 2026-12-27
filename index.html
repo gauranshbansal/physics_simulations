@@ -125,6 +125,7 @@
   <script src="./assets/scripts/index-1.js"></script>
   <!-- End Security Layer -->
   <link rel="stylesheet" href="./home-music.css">
+  <link rel="stylesheet" href="./collection.css">
 </head>
 <body class="bg-brand-black text-white font-sans antialiased">
   
@@ -222,6 +223,7 @@
         </a>
       </div>
 
+      <button id="threads" aria-haspopup="dialog">Follow a thread</button>
       <div class="flex items-center gap-3">
         <div id="home-music" class="home-music" data-playing="false">
           <button type="button" class="home-music-trigger" aria-label="Homepage music"
@@ -272,6 +274,7 @@
     <!-- Mobile view: No thumbnail image behind text. Straight to the interactive web with subtle background shadow -->
     <div class="absolute inset-0 z-0 pointer-events-none md:hidden" style="background: radial-gradient(ellipse at 50% 65%, rgba(3,5,8,0.72) 0%, rgba(3,5,8,0.3) 65%, transparent 100%);"></div>
 
+    <canvas id="aurora" width="920" height="300" aria-hidden="true"></canvas>
     <div class="relative z-10 max-w-7xl mx-auto px-6 w-full">
       <div id="hero-content" class="max-w-2xl drop-shadow-[0_4px_16px_rgba(0,0,0,0.85)]"></div>
     </div>
@@ -305,6 +308,9 @@
             <iconify-icon id="view-toggle-icon" icon="lucide:grid" width="15" class="text-neutral-400"></iconify-icon>
           </button>
           
+          <button id="orbit-toggle" class="w-9 h-9 rounded-full border border-white/10 flex items-center justify-center" title="Orbital view" aria-label="Orbital view" aria-pressed="false">
+            <iconify-icon icon="lucide:orbit" width="17"></iconify-icon>
+          </button>
           <!-- Navigation Arrows for Row View -->
           <button id="scroll-left-btn" data-gbl-action-click="1" class="w-9 h-9 rounded-full border border-white/10 flex items-center justify-center hover:border-neutral-600 transition-colors duration-300 shadow-glass-edge-subtle">
             <iconify-icon icon="lucide:chevron-left" width="15" class="text-neutral-400"></iconify-icon>
@@ -362,9 +368,17 @@
 
 
   <!-- ===================== JAVASCRIPT ===================== -->
+  <dialog id="thread-panel" aria-labelledby="thread-title">
+    <form method="dialog"><button aria-label="Close">×</button></form>
+    <h2 id="thread-title" class="font-serif">Follow a thread</h2>
+    <div id="thread-tags"></div>
+    <div id="thread-results"></div>
+  </dialog>
+  <script src="./collection.js"></script>
   <script src="./assets/scripts/index-3.js"></script>
 
   <!-- Deep Space Fluidity & Interactive Ripples Engine -->
   <script src="./home-music.js"></script>
+  <script src="./assets/scripts/film-texture.js"></script>
 </body>
 </html>

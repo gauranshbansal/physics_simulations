@@ -265,7 +265,7 @@
 
     // Function to toggle between horizontal row and grid layouts
     window.toggleViewMode = function() {
-      viewMode = viewMode === 'row' ? 'grid' : 'row';
+      viewMode = viewMode === 'grid' ? 'row' : 'grid';
       const icon = document.getElementById('view-toggle-icon');
       if (viewMode === 'grid') {
         icon.setAttribute('icon', 'lucide:list');
@@ -291,7 +291,8 @@
         return matchesCategory && matchesSearch;
       });
 
-      const isGrid = viewMode === 'grid';
+      const isGrid = viewMode !== 'row';
+      window.collectionUI?.update(row, viewMode);
       
       // Update visibility of navigation controls based on layout mode
       const rowArrows = document.querySelectorAll('.row-arrow');
@@ -334,6 +335,10 @@
         return;
       }
 
+      if (viewMode === 'orbit') {
+        window.collectionUI.orbit(row, filtered);
+        return;
+      }
       filtered.forEach((sim, i) => {
         const card = document.createElement('a');
         card.href = sim.url;
@@ -348,7 +353,7 @@
         card.innerHTML = `
           <div>
             <div class="relative aspect-video overflow-hidden bg-brand-gray">
-              <img src="${sim.image}" alt="${sim.title}" class="w-full h-full ${sim.imageClass || 'object-cover'} transition-transform duration-700 group-hover:scale-105" loading="lazy" data-gbl-action-error="4">
+              <img src="${window.collectionUI?.thumbnail(sim, isGrid) || sim.image}" alt="${sim.title}" class="w-full h-full ${sim.imageClass || 'object-cover'} transition-transform duration-700 group-hover:scale-105" loading="lazy" decoding="async" data-gbl-action-error="4">
               ${isFeatured ? `<div class="absolute top-3 left-3 px-2.5 py-0.5 rounded-full bg-white text-black text-[9px] font-semibold tracking-wider uppercase shadow-button-physical">Featured</div>` : ''}
               <div class="card-overlay absolute inset-0 bg-black/40 flex items-center justify-center">
                 <div class="w-14 h-14 rounded-full bg-white/90 flex items-center justify-center shadow-button-physical transform scale-75 group-hover:scale-100 transition-transform duration-tactile">
@@ -374,7 +379,7 @@
           </div>
         `;
 
-        row.appendChild(card);
+        row.appendChild(window.collectionUI && !isGrid ? window.collectionUI.decorate(card, sim) : card);
       });
     }
 
@@ -394,7 +399,7 @@
 
     document.querySelectorAll('a[href^="#"]').forEach(anchor => {
       anchor.addEventListener('click', function(e) {
-        const target = document.querySelector(this.getAttribute('href'));
+        const target = document.getElementById(this.hash.slice(1));
         if (target) {
           e.preventDefault();
           target.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -411,4 +416,3 @@
     // Initial load
     renderFilterTabs();
     renderSimulations();
-  
