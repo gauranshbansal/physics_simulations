@@ -190,22 +190,20 @@
     let searchQuery = '';
     let viewMode = 'row'; // 'row' or 'grid'
 
-    const featured = simulations.find(s => s.featured) || simulations[0];
 
     // Initial setup of static values
     document.getElementById('sim-count-badge').textContent = `${simulations.length} Simulation${simulations.length !== 1 ? 's' : ''}`;
 
-    const allTags = new Set();
-    simulations.forEach(s => s.tags.forEach(t => allTags.add(t)));
     const uniqueCategories = new Set(simulations.map(s => s.category).filter(Boolean));
 
-    document.getElementById('statSims').textContent = simulations.length;
-    document.getElementById('statTopics').textContent = uniqueCategories.size;
-    document.getElementById('statTech').textContent = allTags.size;
-
-    // Render Featured Hero
-    if (featured) {
-      document.getElementById('hero-image').src = featured.image;
+    const hero = document.getElementById('featured');
+    const heroImage = document.getElementById('hero-image');
+    const motion = matchMedia('(prefers-reduced-motion: reduce)');
+    let current = 0;
+    let timer;
+    let visible = false;
+    function showHero(featured) {
+      heroImage.src = window.collectionUI?.thumbnail(featured, false) || featured.image;
       document.getElementById('hero-image').alt = featured.title;
 
       const tagsHtml = featured.tags.map(t =>
@@ -214,10 +212,6 @@
 
       document.getElementById('hero-content').innerHTML = `
         <div class="opacity-0 animate-fade-in-up">
-          <div class="inline-flex items-center gap-3 px-4 py-2 rounded-full bg-white/[0.03] border border-white/10 shadow-glass-edge-subtle backdrop-blur-md mb-6">
-            <span class="w-2 h-2 rounded-full bg-indigo-400 animate-pulse"></span>
-            <p class="text-[10px] font-medium tracking-[0.2em] uppercase text-neutral-300">Featured Simulation</p>
-          </div>
           <h1 class="font-serif hero-title text-5xl sm:text-6xl lg:text-7xl font-medium tracking-tight leading-[0.9] mb-5 opacity-0 animate-fade-in-up delay-100">${featured.title}</h1>
           <p class="font-serif italic text-neutral-300 text-xl md:text-2xl max-w-2xl leading-relaxed mb-2 opacity-0 animate-fade-in-up delay-200">${featured.subtitle}</p>
           <p class="text-sm text-neutral-500 font-light leading-relaxed mb-6 max-w-lg opacity-0 animate-fade-in-up delay-200">${featured.description}</p>
@@ -236,18 +230,45 @@
       `;
     }
 
+    showHero(simulations[current]);
+    function scheduleHero() {
+      clearTimeout(timer);
+      if (!visible || document.hidden || motion.matches || hero.matches(':focus-within') ||
+          document.getElementById('welcomeScreen').style.display !== 'none') return;
+      timer = setTimeout(() => {
+        current = (current + 1) % simulations.length;
+        showHero(simulations[current]);
+        scheduleHero();
+      }, 12000);
+    }
+    new IntersectionObserver(([entry]) => {
+      visible = entry.intersectionRatio >= .35;
+      scheduleHero();
+    }, {threshold:.35}).observe(hero);
+    const welcome = document.getElementById('welcomeScreen');
+    const gateObserver = new MutationObserver(() => {
+      if (welcome.style.display !== 'none') return;
+      gateObserver.disconnect();
+      scheduleHero();
+    });
+    gateObserver.observe(welcome,{attributes:true,attributeFilter:['style']});
+    document.addEventListener('visibilitychange',scheduleHero);
+    hero.addEventListener('focusin',scheduleHero);
+    hero.addEventListener('focusout',()=>setTimeout(scheduleHero,0));
+    motion.addEventListener('change',scheduleHero);
+
     // Function to render category filter tabs
     function renderFilterTabs() {
       const tabsContainer = document.getElementById('filter-tabs');
       const categories = ['all', ...uniqueCategories];
-      
+
       tabsContainer.innerHTML = categories.map(cat => {
         const isActive = activeCategory === cat;
         const displayName = cat === 'all' ? 'All Topics' : cat;
-        const activeClass = isActive 
-          ? 'bg-white text-black font-semibold border-white' 
+        const activeClass = isActive
+          ? 'bg-white text-black font-semibold border-white'
           : 'text-neutral-400 hover:text-white border-white/5 hover:border-white/10 bg-white/[0.02]';
-          
+
         return `
           <button data-gbl-action-click="3" data-gbl-arg0="${encodeURIComponent(String(cat))}" class="px-4 py-2 text-xs rounded-full border transition-all duration-300 ${activeClass}">
             ${displayName}
@@ -284,21 +305,21 @@
     function renderSimulations() {
       const row = document.getElementById('sim-row');
       row.innerHTML = '';
-      
+
       const filtered = simulations.filter(sim => {
         const matchesCategory = activeCategory === 'all' || sim.category === activeCategory;
-        const matchesSearch = !searchQuery || 
+        const matchesSearch = !searchQuery ||
           sim.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
           sim.subtitle.toLowerCase().includes(searchQuery.toLowerCase()) ||
           (sim.description && sim.description.toLowerCase().includes(searchQuery.toLowerCase())) ||
           sim.tags.some(t => t.toLowerCase().includes(searchQuery.toLowerCase()));
-          
+
         return matchesCategory && matchesSearch;
       });
 
       const isGrid = viewMode !== 'row';
       window.collectionUI?.update(row, viewMode);
-      
+
       // Update visibility of navigation controls based on layout mode
       const rowArrows = document.querySelectorAll('.row-arrow');
       rowArrows.forEach(arrow => {
@@ -308,7 +329,7 @@
           arrow.classList.remove('hidden');
         }
       });
-      
+
       const scrollLeftBtn = document.getElementById('scroll-left-btn');
       const scrollRightBtn = document.getElementById('scroll-right-btn');
       if (scrollLeftBtn && scrollRightBtn) {
@@ -347,19 +368,17 @@
       filtered.forEach((sim, i) => {
         const card = document.createElement('a');
         card.href = sim.url;
-        
+
         // Use full width in grid mode, fixed width in row mode
         const widthClasses = isGrid ? 'w-full' : 'flex-shrink-0 w-[300px] sm:w-[340px] lg:w-[380px]';
         card.className = `sim-card relative ${widthClasses} rounded-2xl overflow-hidden border border-white/10 hover:border-white/25 bg-[#0a0d18]/50 backdrop-blur-md hover:bg-[#0f1424]/70 shadow-glass-edge-subtle cursor-pointer group transition-all duration-tactile opacity-0 animate-fade-in-up flex flex-col justify-between`;
         card.style.animationDelay = `${100 + i * 50}ms`;
 
-        const isFeatured = sim === featured;
-
         card.innerHTML = `
           <div>
             <div class="relative aspect-video overflow-hidden bg-brand-gray">
               <img src="${window.collectionUI?.thumbnail(sim, isGrid) || sim.image}" alt="${sim.title}" class="w-full h-full ${sim.imageClass || 'object-cover'} transition-transform duration-700 group-hover:scale-105" loading="lazy" decoding="async" data-gbl-action-error="4">
-              ${isFeatured ? `<div class="absolute top-3 left-3 px-2.5 py-0.5 rounded-full bg-white text-black text-[9px] font-semibold tracking-wider uppercase shadow-button-physical">Featured</div>` : ''}
+
               <div class="card-overlay absolute inset-0 bg-black/40 flex items-center justify-center">
                 <div class="w-14 h-14 rounded-full bg-white/90 flex items-center justify-center shadow-button-physical transform scale-75 group-hover:scale-100 transition-transform duration-tactile">
                   <iconify-icon icon="lucide:play" width="22" class="text-black ml-0.5"></iconify-icon>

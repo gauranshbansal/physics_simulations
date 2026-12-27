@@ -94,6 +94,7 @@ window.collectionUI = (() => {
 
   function orbit(row, list) {
     const ring = make('div','orbit-ring');
+    const dial = make('div','orbit-dial');
     const centre = make('a','orbit-centre');
     const title = make('strong','font-serif');
     const topic = make('span','orbit-topic');
@@ -116,10 +117,59 @@ window.collectionUI = (() => {
         centre.href = sim.url;
       }
       planet.onclick = planet.onfocus = choose;
-      planet.onpointerenter = e => { if (e.pointerType === 'mouse') choose(); };
+      planet.onpointermove = e => {
+        if (e.pointerType === 'mouse' && !drag && (e.movementX || e.movementY)) choose();
+      };
       return planet;
     });
-    ring.append(...planets,centre);
+    let drag;
+    let rotation = 0;
+    const step = 360 / planets.length;
+    const angleAt = e => {
+      const box = ring.getBoundingClientRect();
+      return Math.atan2(e.clientY-box.top-box.height/2,e.clientX-box.left-box.width/2)*180/Math.PI;
+    };
+    function rotate(degrees) {
+      rotation = degrees;
+      dial.style.rotate = rotation+'deg';
+      for (const planet of planets) planet.firstChild.style.rotate = -rotation+'deg';
+      const selected = ((Math.round(-rotation/step)%planets.length)+planets.length)%planets.length;
+      planets[selected].onclick();
+    }
+    dial.onpointerdown = e => {
+      if (!e.isPrimary || e.button !== 0 || planets.length < 2) return;
+      drag = {id:e.pointerId, angle:angleAt(e), distance:0, start:rotation};
+    };
+    dial.onpointermove = e => {
+      if (drag?.id !== e.pointerId) return;
+      const angle = angleAt(e);
+      drag.distance += (angle-drag.angle+540)%360-180;
+      drag.angle = angle;
+      if (!dial.hasPointerCapture(e.pointerId)) {
+        if (Math.abs(drag.distance)<4) return;
+        dial.setPointerCapture(e.pointerId);
+        dial.classList.add('dragging');
+      }
+      rotate(drag.start+drag.distance);
+    };
+    dial.onpointerup = dial.onpointercancel = e => {
+      if (drag?.id !== e.pointerId) return;
+      drag = null;
+      if (!dial.classList.contains('dragging')) return;
+      dial.classList.remove('dragging');
+      rotate(Math.round(rotation/step)*step);
+    };
+    dial.onpointerleave = e => {
+      if (!dial.hasPointerCapture(e.pointerId)) drag = null;
+    };
+    dial.onkeydown = e => {
+      if (!['ArrowLeft','ArrowRight'].includes(e.key)) return;
+      e.preventDefault();
+      rotate(rotation+(e.key==='ArrowLeft'?step:-step));
+      dial.querySelector('[aria-pressed=true]').focus({preventScroll:true});
+    };
+    dial.append(...planets);
+    ring.append(dial,centre);
     row.append(ring);
     planets[0].click();
   }
