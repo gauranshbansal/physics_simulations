@@ -149,9 +149,9 @@
       },
       {
         title: "AETHERIA: LIVING DIGITAL TERRARIUM",
-        subtitle: "Autonomous artificial life, genetic evolution, and real-time synthesized soundscapes",
+        subtitle: "Six bioluminescent lineages, inherited traits and a living soundscape",
         badge: "Emergence & Sonification",
-        description: "An autonomous digital terrarium featuring emergent evolutionary boids with DNA inheritance, sinusoidal spine leviathans, god-mode gravity singularities, and real-time polyphonic ambient soundscapes.",
+        description: "Follow a creature through its family tree. Watch ribbon rays school and fern dragons share energy, trigger an eclipse or a solar flare, then replay the history of your terrarium.",
         image: "./aetheria_terrarium_2d.png",
         url: "./aetheria_terrarium_2d.html",
         featured: false,
