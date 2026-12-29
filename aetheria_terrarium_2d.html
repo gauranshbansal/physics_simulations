@@ -18,11 +18,9 @@ button[aria-pressed=true]{color:var(--gold);background:#ffd59816}
 button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:1px solid var(--gold);outline-offset:2px}
 select option{background:#0b1c23}
 [hidden]{display:none!important}
-small,.eyebrow{font:11px/1.5 "Segoe UI",sans-serif;letter-spacing:.21em;text-transform:uppercase;color:var(--mist)}
+small{font:11px/1.5 "Segoe UI",sans-serif;letter-spacing:.21em;text-transform:uppercase;color:var(--mist)}
 #cover{position:fixed;inset:0;display:flex;align-items:center;padding:0 10vw;pointer-events:none;background:linear-gradient(90deg,#01091170,transparent 58%)}
 #cover>div{pointer-events:auto}
-#cover .eyebrow{color:var(--gold);letter-spacing:.32em;display:flex;align-items:center;gap:14px}
-#cover .eyebrow:before{content:'';background:var(--gold);width:35px;height:1px}
 h1,h2,h3,p{margin:0}
 h1{font:normal clamp(80px,10.6vw,205px)/1.14 "Times New Roman",serif;letter-spacing:-.05em;margin:10px 0 16px -0.035em;text-shadow:0 3px 28px #001017}
 #cover p{max-width:385px;font:italic clamp(18px,1.52vw,25px)/1.55 Georgia,serif;color:#c5d6d4;text-wrap:pretty}
@@ -107,7 +105,6 @@ aside small{letter-spacing:.12em}
 @media(max-aspect-ratio:4/5){
  #cover{padding:0 8vw 12vh;align-items:flex-end;background:linear-gradient(0deg,#020b11ed,transparent 70%)}
  #cover p{font-size:17px;max-width:320px}
- #cover .eyebrow{font-size:10px}
  #credit{left:8vw;bottom:4vh;font-size:10px}
  h1{font-size:20vw;margin:4px 0 10px}
  #enter{margin-top:20px}
@@ -153,7 +150,7 @@ body:has(.home-music-floating:not([hidden])) :is(footer,#replay,#restoreHud,#cre
 <body>
 <canvas id="canvas" aria-label="Living terrarium"></canvas>
 <section id="cover">
-<div><div class="eyebrow">Living digital terrarium</div>
+<div>
 <h1>Aetheria</h1>
 <p id="invitation">Follow a single life through a sea of light, and meet the generations it leaves behind.</p>
 <button id="enter"><b>→</b><span>Enter terrarium</span></button></div>
